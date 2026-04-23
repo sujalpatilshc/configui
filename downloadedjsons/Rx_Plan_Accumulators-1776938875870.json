@@ -1,0 +1,49 @@
+{
+  "Rx_Plan_Accumulators": {
+    "Source": {
+      "Type": "MS-SQL",
+      "TableName": "com.RxCostShareList",
+      "Query": "select distinct FormInstanceId, NetworkTier, CoverageName,CAST(COALESCE(TRY_CAST(REPLACE(REPLACE(RxDeductibleAmount, '$', ''), ',', '') AS NUMERIC(18,2)), 0) AS INT) AS RxDeductibleAmount, CAST(COALESCE(TRY_CAST(REPLACE(REPLACE(RxOOPMAmount, '$', ''), ',', '') AS NUMERIC(18,2)), 0) AS INT) AS RxOOPMAmount from com.RxCostShareList where FormInstanceId in (@FormInstanceId)",
+      "Connection": "$.MsSql.RPTConnectionString"
+    },
+    "Target": {
+      "Type": "PG-SQL",
+      "TableName": "current.rx_plan_accumulators",
+      "Query": "INSERT INTO current.rx_plan_accumulators (deductible_amount, oopm_amount, rx_plan_network_tier_id, bpv_version_1up, rx_plan_coverage_level_1up, created_by, created_at, updated_by, updated_at, tenant_id) VALUES(@deductible_amount, @oopm_amount, @rx_plan_network_tier_id, @bpv_version_1up, @rx_plan_coverage_level_1up, @created_by, @created_at, @updated_by, @updated_at, @tenant_id)",
+      "Connection": "$.PostgreSql.ConnectionString",
+      "DataCheck": {
+        "Fields": [
+          "bpv_version_1up",
+          "rx_plan_coverage_level_1up",
+          "rx_plan_network_tier_id"
+        ]
+      }
+    },
+    "Mappings": [
+      {
+        "Source": {
+          "Field": "FormInstanceId"
+        },
+        "Target": {
+          "Field": "bpv_version_1up",
+          "DataType": "int"
+        }
+      },
+      {
+        "Source": {
+          "Field": "$FK"
+        },
+        "Target": {
+          "Field": "bpv_version_1up",
+          "DataType": "int",
+          "Dependency": {
+            "TableName": "current.bpv_version",
+            "Query": "SELECT bpv_version_1up, form_instance_id FROM current.bpv_version;",
+            "Field": "bpv_version_1up",
+            "ReferenceField": "form_instance_id"
+          }
+        }
+      }
+    ]
+  }
+}
