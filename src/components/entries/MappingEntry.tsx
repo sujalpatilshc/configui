@@ -134,13 +134,14 @@ export function MappingEntry({ entry, index, canRemove, onChange, onRemove }: Ma
               </div>
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Flags</label>
-                <input
-                  type="text"
+                <select
                   value={entry.targetFlags}
                   onChange={e => update({ targetFlags: e.target.value })}
-                  placeholder="ValuesCommaSeparated"
-                  className={inputClass}
-                />
+                  className={selectClass}
+                >
+                  <option value="">— none —</option>
+                  <option value="ValuesCommaSeparated">ValuesCommaSeparated</option>
+                </select>
               </div>
               <div className="flex items-center gap-2 pt-5">
                 <input

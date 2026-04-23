@@ -19,13 +19,18 @@ function saveJsonPlugin(): Plugin {
         req.on('data', (chunk: Buffer) => { body += chunk.toString() })
         req.on('end', () => {
           try {
-            const { filename, data } = JSON.parse(body) as { filename: string; data: unknown }
-            const dir = resolve(process.cwd(), 'downloadedjsons')
+            const { filename, data, folder } = JSON.parse(body) as {
+              filename: string
+              data: unknown
+              folder?: string
+            }
+            const subDir = folder ? folder : ''
+            const dir = resolve(process.cwd(), 'downloadedjsons', subDir)
             mkdirSync(dir, { recursive: true })
-            const safeFilename = filename || `mapping-${Date.now()}.json`
+            const safeFilename = filename || `config-${Date.now()}.json`
             writeFileSync(resolve(dir, safeFilename), JSON.stringify(data, null, 2), 'utf-8')
             res.setHeader('Content-Type', 'application/json')
-            res.end(JSON.stringify({ success: true, filename: safeFilename }))
+            res.end(JSON.stringify({ success: true, filename: safeFilename, folder: subDir }))
           } catch {
             res.statusCode = 500
             res.end(JSON.stringify({ error: 'Failed to save file' }))
